@@ -27,12 +27,15 @@ def _digest(text: str) -> str:
 
 def _report_path(data_dir: Path, report_name: str) -> Path:
     reports_dir = (data_dir / "reports").resolve()
-    candidate = (reports_dir / report_name).resolve()
-    if candidate.parent != reports_dir or candidate.suffix.lower() != ".md":
+    if not report_name or Path(report_name).name != report_name or not report_name.lower().endswith(".md"):
         raise ValueError("Invalid report name")
-    if not candidate.is_file():
-        raise ValueError("Report does not exist")
-    return candidate
+    for listed_path in reports_dir.glob("*.md"):
+        if listed_path.name != report_name:
+            continue
+        candidate = listed_path.resolve()
+        if candidate.parent == reports_dir and candidate.is_file():
+            return candidate
+    raise ValueError("Report does not exist")
 
 
 def _review_path(data_dir: Path) -> Path:

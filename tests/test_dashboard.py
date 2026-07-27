@@ -66,6 +66,21 @@ class DashboardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid report"):
             approve_report(self.data_dir, "../outside.md")
 
+    def test_report_name_must_match_an_enumerated_report(self):
+        with self.assertRaisesRegex(ValueError, "does not exist"):
+            approve_report(self.data_dir, "missing.md")
+
+    def test_symlinked_report_cannot_escape_report_directory(self):
+        outside = self.data_dir / "outside.md"
+        outside.write_text("private", encoding="utf-8")
+        link = self.data_dir / "reports" / "linked.md"
+        try:
+            link.symlink_to(outside)
+        except OSError:
+            self.skipTest("Creating symlinks is not available on this Windows configuration")
+        with self.assertRaisesRegex(ValueError, "does not exist"):
+            approve_report(self.data_dir, "linked.md")
+
     def test_dashboard_escapes_report_and_shows_truthful_feedback(self):
         page = render_dashboard(self.data_dir, self.profile, "session-token")
         self.assertNotIn("<script>alert", page)
