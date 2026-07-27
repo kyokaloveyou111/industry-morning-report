@@ -6,8 +6,10 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .collector import Collector, deduplicate
+from .collector import Collector, deduplicate_exact
 from .config import ConfigError, load_profile, load_runtime
+from .curation import cluster_articles
+from .dashboard import serve_dashboard
 from .generator import ReportGenerator
 from .lock import RunLock
 from .logging_utils import configure_logging
@@ -51,8 +53,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
 def cmd_generate(args: argparse.Namespace) -> int:
     runtime, profile, logger, store = _prepare(args)
     snapshot = Path(args.snapshot) if args.snapshot else _latest_snapshot(runtime.data_dir)
-    articles = deduplicate([*_load_snapshot(snapshot), *store.load_buffer()])
-    articles = articles[: int(profile.get("maximum_prompt_materials", 100))]
+    articles = deduplicate_exact([*_load_snapshot(snapshot), *store.load_buffer()])
     report, validation = ReportGenerator(runtime, profile, store, logger).generate(articles)
     output = ReportGenerator(runtime, profile, store, logger).save(report, validation, len(articles))
     logger.info("Draft saved: %s", output.name)
@@ -67,13 +68,18 @@ def cmd_run(args: argparse.Namespace) -> int:
         try:
             collector = Collector(profile, store, logger, retries=runtime.max_retries)
             articles = collector.collect()
-            articles = articles[: int(profile.get("maximum_prompt_materials", 100))]
             minimum = int(profile.get("minimum_materials", 8))
             if len(articles) < minimum:
                 raise RuntimeError(f"Only {len(articles)} materials are available; at least {minimum} are required")
             if args.dry_run:
                 store.set_run_status("success", "Dry run completed without an LLM call")
                 logger.info("Dry run completed; LLM was not called")
+                print(json.dumps({
+                    "profile": profile["id"],
+                    "materials": len(articles),
+                    "events": len(cluster_articles(articles, profile)),
+                    "llm_called": False,
+                }, ensure_ascii=False))
                 return 0
             generator = ReportGenerator(runtime, profile, store, logger)
             report, validation = generator.generate(articles)
@@ -95,8 +101,11 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         issues.append(f"Missing environment variable: {runtime.api_key_env}")
 
     health = read_json(store.health_path, {})
+    configured_sources = {str(source["name"]) for source in profile["sources"]}
     if isinstance(health, dict):
         for source, state in health.items():
+            if source not in configured_sources:
+                continue
             if int(state.get("consecutive_failures", 0)) >= 3:
                 issues.append(f"Source has failed or returned zero items at least 3 times: {source}")
 
@@ -107,6 +116,15 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(f"Profile: {profile['display_name']} ({profile['id']})")
     print(f"LLM: {runtime.provider}/{runtime.model}")
     print(f"Sources: {len(profile['sources'])}")
+    if isinstance(health, dict):
+        productive = sum(
+            1
+            for name in configured_sources
+            if isinstance(health.get(name), dict) and int(health[name].get("item_count", 0)) > 0
+        )
+        checked = sum(1 for name in configured_sources if isinstance(health.get(name), dict))
+        if checked:
+            print(f"Source productivity: {productive}/{len(configured_sources)} produced relevant items")
     if isinstance(status, dict) and status.get("state"):
         print(f"Last run: {status['state']} at {status.get('updated_at', 'unknown time')}")
     print(f"Privacy: API key values are never displayed")
@@ -145,6 +163,17 @@ def cmd_record_review(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dashboard(args: argparse.Namespace) -> int:
+    runtime, profile, _, _ = _prepare(args)
+    serve_dashboard(
+        runtime.data_dir,
+        profile,
+        port=args.port,
+        open_browser=not args.no_browser,
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="morning-report",
@@ -172,6 +201,23 @@ def build_parser() -> argparse.ArgumentParser:
     cleanup = subparsers.add_parser("cleanup", help="Remove expired material snapshots")
     cleanup.add_argument("--days", type=int, help="Override snapshot retention days")
     cleanup.set_defaults(func=cmd_cleanup)
+
+    dashboard = subparsers.add_parser(
+        "dashboard",
+        help="Open the private local review and export dashboard",
+    )
+    dashboard.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Print the private session URL instead of opening a browser",
+    )
+    dashboard.add_argument(
+        "--port",
+        type=int,
+        default=0,
+        help="Local port; defaults to a random available port",
+    )
+    dashboard.set_defaults(func=cmd_dashboard)
 
     record_review = subparsers.add_parser("record-review", help="Store anonymized draft/final review metrics")
     record_review.add_argument("--draft", required=True, help="AI draft Markdown path")

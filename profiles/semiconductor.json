@@ -1,0 +1,86 @@
+{
+  "id": "semiconductor",
+  "display_name": "半导体行业",
+  "keywords": [
+    "semiconductor", "chip", "foundry", "wafer", "fab", "integrated circuit",
+    "AI accelerator", "HBM", "DRAM", "NAND", "advanced packaging", "chiplet",
+    "EUV", "EDA", "半导体", "芯片", "晶圆", "晶圆厂", "集成电路", "先进封装"
+  ],
+  "minimum_materials": 8,
+  "maximum_prompt_materials": 80,
+  "minimum_citations": 4,
+  "minimum_section_chars": 45,
+  "minimum_report_chars": 600,
+  "maximum_report_chars": 2200,
+  "used_url_retention_days": 7,
+  "snapshot_retention_days": 30,
+  "sections": [
+    {
+      "title": "今日要闻",
+      "instructions": "选择 4-6 条当天最重要的半导体动态，区分事实与判断，每条附准确来源链接。"
+    },
+    {
+      "title": "市场与公司",
+      "instructions": "基于素材梳理需求、价格、业绩、投融资或企业战略变化，不做无依据预测。"
+    },
+    {
+      "title": "技术与产品",
+      "instructions": "关注制程、存储、先进封装、设备、材料、EDA 与 AI 芯片的可验证进展。"
+    },
+    {
+      "title": "供应链与政策",
+      "instructions": "提取产能、设备、材料、贸易限制、补贴与监管变化，注明影响范围。"
+    },
+    {
+      "title": "今日观察",
+      "instructions": "引用至少两条素材给出简短综合判断，明确说明这是分析而非已确认事实。"
+    }
+  ],
+  "category_rules": [
+    {
+      "category": "技术与产品",
+      "keywords": ["process node", "EUV", "HBM", "DRAM", "NAND", "chiplet", "advanced packaging", "制程", "先进封装"],
+      "tags": ["technology"]
+    },
+    {
+      "category": "供应链与政策",
+      "keywords": ["export control", "tariff", "subsidy", "capacity", "equipment", "materials", "出口管制", "补贴", "产能"],
+      "tags": ["supply-chain"]
+    },
+    {
+      "category": "市场与公司",
+      "keywords": ["revenue", "earnings", "forecast", "investment", "acquisition", "营收", "业绩", "投资", "收购"],
+      "tags": ["market"]
+    }
+  ],
+  "sources": [
+    {
+      "type": "rss",
+      "name": "Google News Semiconductor",
+      "url": "https://news.google.com/rss/search?q=semiconductor+OR+chip+OR+foundry+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen",
+      "max_items": 50,
+      "category": "industry"
+    },
+    {
+      "type": "rss",
+      "name": "Google News 半导体",
+      "url": "https://news.google.com/rss/search?q=%E5%8D%8A%E5%AF%BC%E4%BD%93+OR+%E8%8A%AF%E7%89%87+when%3A1d&hl=zh-CN&gl=CN&ceid=CN%3Azh-Hans",
+      "max_items": 50,
+      "category": "industry"
+    },
+    {
+      "type": "rss",
+      "name": "Semiconductor Engineering",
+      "url": "https://semiengineering.com/feed/",
+      "max_items": 30,
+      "category": "industry"
+    },
+    {
+      "type": "rss",
+      "name": "EE Times",
+      "url": "https://www.eetimes.com/feed/",
+      "max_items": 30,
+      "category": "industry"
+    }
+  ]
+}

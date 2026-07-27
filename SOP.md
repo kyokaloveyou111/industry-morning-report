@@ -4,9 +4,11 @@
 
 1. Run collection and generation at the configured morning time.
 2. Confirm the command exited successfully and a new draft exists.
-3. Review the draft manually.
-4. Publish only after the reviewer approves it.
-5. If quality tracking is enabled, record anonymized metrics from the draft and final file; never store review notes in the metrics command.
+3. Open `python -m morning_report dashboard` and review the draft manually.
+4. Approve the draft locally only after completing the mandatory review.
+5. Export the approved copy. Export is not publication and does not send data externally.
+6. Publish only through a separate user-chosen action.
+7. If quality tracking is enabled, record anonymized metrics from the draft and final file; never store review notes in the metrics command.
 
 ## Mandatory review
 
@@ -53,11 +55,15 @@ If collection has too few materials:
 4. Add a stable public RSS source if appropriate.
 5. Use manual research only with explicit source links and normal editorial review.
 
-If generation fails validation, do not bypass validation. Correct the profile, supplied materials, prompt instructions, or model configuration and retry.
+If generation fails validation, do not bypass validation. The final failed attempt is preserved
+under `data/rejected/` for local repair. Correct the profile, supplied materials, prompt
+instructions, or model configuration and retry.
 
 ## Weekly maintenance
 
 - Review source health and remove persistently irrelevant sources.
+- Review event clusters for both false merges and missed duplicate coverage.
+- Check whether high-priority vertical and association sources are reaching the final draft.
 - Sample reports for false claims and weak keyword matches.
 - Run the full test suite and privacy scan after changes.
 - Review anonymized rating and draft/final similarity trends shown by `python -m morning_report doctor`; investigate deterioration, but do not treat similarity as a quality score by itself.

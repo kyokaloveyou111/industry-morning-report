@@ -10,9 +10,9 @@ __pycache__/
 htmlcov/
 data/
 logs/
+profiles/*.local.json
 *.log
 *.tmp
 *.bak
 .DS_Store
 Thumbs.db
-

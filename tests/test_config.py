@@ -50,6 +50,26 @@ class ConfigTests(unittest.TestCase):
         finally:
             directory.cleanup()
 
+    def test_rejects_invalid_source_priority(self):
+        profile = valid_profile()
+        profile["sources"][0]["priority"] = 0
+        directory, path = self.write_profile(profile)
+        try:
+            with self.assertRaises(ConfigError):
+                load_profile(path)
+        finally:
+            directory.cleanup()
+
+    def test_rejects_empty_tag_rule_keywords(self):
+        profile = valid_profile()
+        profile["tag_rules"] = [{"tag": "application:retail", "keywords": []}]
+        directory, path = self.write_profile(profile)
+        try:
+            with self.assertRaises(ConfigError):
+                load_profile(path)
+        finally:
+            directory.cleanup()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -53,6 +53,19 @@ def deduplicate(articles: list[Article], threshold: float = 0.82) -> list[Articl
     return result
 
 
+def deduplicate_exact(articles: list[Article]) -> list[Article]:
+    """Remove invalid and duplicate URLs while preserving corroborating coverage."""
+    result: list[Article] = []
+    urls: set[str] = set()
+    for article in articles:
+        article.url = normalize_url(article.url)
+        if not article.url or article.url in urls:
+            continue
+        urls.add(article.url)
+        result.append(article)
+    return result
+
+
 def matches_profile(text: str, keywords: list[str]) -> bool:
     haystack = text.casefold()
     return any(keyword.casefold() in haystack for keyword in keywords if keyword.strip())
@@ -94,11 +107,16 @@ class Collector:
 
     def _classify(self, article: Article) -> None:
         text = f"{article.title} {article.summary}"
+        category_assigned = False
         for rule in self.profile.get("category_rules", []):
             if matches_profile(text, rule.get("keywords", [])):
-                article.category = rule["category"]
+                if not category_assigned:
+                    article.category = rule["category"]
+                    category_assigned = True
                 article.tags = sorted(set([*article.tags, *rule.get("tags", [])]))
-                return
+        for rule in self.profile.get("tag_rules", []):
+            if matches_profile(text, rule.get("keywords", [])):
+                article.tags = sorted(set([*article.tags, str(rule["tag"])]))
 
     def _rss(self, source: dict[str, Any]) -> list[Article]:
         parsed = feedparser.parse(self._get(source["url"]))
@@ -116,6 +134,8 @@ class Collector:
                 summary=summary[:500],
                 published_at=entry.get("published", entry.get("updated", "")),
                 collected_at=datetime.now(UTC).isoformat(),
+                source_priority=int(source.get("priority", 50)),
+                source_kind=str(source.get("kind", "general")),
             )
             self._classify(article)
             results.append(article)
@@ -138,6 +158,8 @@ class Collector:
                 source=source["name"],
                 category=source.get("category", "industry"),
                 collected_at=datetime.now(UTC).isoformat(),
+                source_priority=int(source.get("priority", 50)),
+                source_kind=str(source.get("kind", "general")),
             )
             self._classify(article)
             results.append(article)
@@ -162,15 +184,14 @@ class Collector:
                 self.store.update_source_health(name, False, 0, safe_error)
                 self.logger.warning("Source %s failed: %s", name, safe_error)
 
-        unique = deduplicate(collected)
+        unique = deduplicate_exact(collected)
         self.store.update_cache(unique)
         self.store.save_buffer(unique)
         self.store.save_snapshot(unique)
 
         minimum = int(self.profile.get("minimum_materials", 8))
         if len(unique) < minimum:
-            recovered = deduplicate([*unique, *self.store.load_buffer(), *self.store.recovery_articles()])
+            recovered = deduplicate_exact([*unique, *self.store.load_buffer(), *self.store.recovery_articles()])
             self.logger.warning("Only %d new items; recovery pool provides %d items", len(unique), len(recovered))
             return recovered
         return unique
-

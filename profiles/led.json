@@ -8,7 +8,11 @@
     "利亚德", "洲明", "艾比森", "雷曼光电", "行家说"
   ],
   "minimum_materials": 8,
+  "minimum_events": 5,
   "maximum_prompt_materials": 100,
+  "maximum_prompt_events": 30,
+  "maximum_sources_per_event": 3,
+  "event_similarity_threshold": 0.78,
   "minimum_citations": 4,
   "minimum_section_chars": 45,
   "minimum_report_chars": 600,
@@ -54,27 +58,63 @@
       "tags": ["supply-chain"]
     }
   ],
+  "tag_rules": [
+    {
+      "tag": "application:rental-stage",
+      "keywords": ["租赁屏", "舞台LED", "演唱会", "live event", "stage LED", "rental LED"]
+    },
+    {
+      "tag": "application:retail-signage",
+      "keywords": ["数字标牌", "商用显示", "零售", "digital signage", "DOOH", "retail display"]
+    },
+    {
+      "tag": "application:virtual-production",
+      "keywords": ["虚拟拍摄", "虚拟制片", "XR影棚", "virtual production", "LED volume"]
+    },
+    {
+      "tag": "application:outdoor-transport",
+      "keywords": ["户外LED", "交通屏", "机场", "LED billboard", "smart city display"]
+    },
+    {
+      "tag": "technology:microled",
+      "keywords": ["MicroLED", "Micro LED", "微显示"]
+    },
+    {
+      "tag": "technology:miniled",
+      "keywords": ["MiniLED", "Mini LED", "Mini LED背光"]
+    },
+    {
+      "tag": "business:overseas",
+      "keywords": ["出海", "出口", "海外", "global", "international", "overseas"]
+    }
+  ],
   "sources": [
     {
       "type": "rss",
       "name": "Google News LED",
       "url": "https://news.google.com/rss/search?q=%22LED+display%22+OR+MicroLED+OR+%22Mini+LED%22&hl=en-US&gl=US&ceid=US:en",
       "max_items": 40,
-      "category": "industry"
+      "category": "industry",
+      "priority": 8,
+      "kind": "aggregator"
     },
     {
       "type": "rss",
       "name": "AV Magazine",
       "url": "https://www.avinteractive.com/feed",
       "max_items": 30,
-      "category": "industry"
+      "category": "industry",
+      "priority": 5,
+      "kind": "vertical"
     },
     {
       "type": "rss",
       "name": "Sixteen:Nine",
       "url": "https://www.sixteen-nine.net/feed",
       "max_items": 30,
-      "category": "industry"
+      "category": "industry",
+      "priority": 5,
+      "kind": "vertical"
     },
     {
       "type": "web",
@@ -82,7 +122,9 @@
       "url": "https://www.ledinside.cn/",
       "selector": "a[href^='/news/'], a[href^='/research/']",
       "max_items": 30,
-      "category": "industry"
+      "category": "industry",
+      "priority": 2,
+      "kind": "vertical"
     },
     {
       "type": "web",
@@ -90,8 +132,9 @@
       "url": "https://www.hangjianet.com/",
       "selector": "a[href^='/topic/']",
       "max_items": 30,
-      "category": "industry"
+      "category": "industry",
+      "priority": 1,
+      "kind": "vertical"
     }
   ]
 }
-
