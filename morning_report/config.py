@@ -27,6 +27,7 @@ class RuntimeConfig:
     base_url: str | None
     request_timeout: int
     max_retries: int
+    max_output_tokens: int = 7000
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -79,6 +80,22 @@ def load_profile(path: str | Path | None = None) -> dict[str, Any]:
             raise ConfigError(f"Source must use a public HTTP(S) URL without embedded credentials: {source['name']}")
         if source["type"] == "web" and not source.get("selector"):
             raise ConfigError(f"Web source requires a CSS selector: {source['name']}")
+        priority = source.get("priority", 50)
+        if not isinstance(priority, int) or isinstance(priority, bool) or not 1 <= priority <= 100:
+            raise ConfigError(f"Source priority must be an integer from 1 to 100: {source['name']}")
+
+    for rule in profile.get("tag_rules", []):
+        if (
+            not isinstance(rule, dict)
+            or not str(rule.get("tag", "")).strip()
+            or not isinstance(rule.get("keywords"), list)
+            or not any(str(item).strip() for item in rule["keywords"])
+        ):
+            raise ConfigError("Every tag rule requires a tag and a non-empty keywords list")
+
+    threshold = profile.get("event_similarity_threshold", 0.76)
+    if not isinstance(threshold, (int, float)) or isinstance(threshold, bool) or not 0.5 <= threshold <= 1:
+        raise ConfigError("event_similarity_threshold must be between 0.5 and 1")
     return profile
 
 
@@ -111,6 +128,7 @@ def load_runtime(profile_path: str | Path | None = None) -> RuntimeConfig:
         base_url=base_url,
         request_timeout=max(10, int(os.getenv("MORNING_REPORT_TIMEOUT", "120"))),
         max_retries=max(0, int(os.getenv("MORNING_REPORT_RETRIES", "2"))),
+        max_output_tokens=max(1000, int(os.getenv("MORNING_REPORT_MAX_OUTPUT_TOKENS", "7000"))),
     )
 
 

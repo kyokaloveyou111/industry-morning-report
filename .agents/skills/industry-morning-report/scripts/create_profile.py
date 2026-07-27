@@ -26,7 +26,11 @@ def main() -> int:
         "display_name": args.display_name,
         "keywords": args.keywords,
         "minimum_materials": 8,
+        "minimum_events": 4,
         "maximum_prompt_materials": 80,
+        "maximum_prompt_events": 25,
+        "maximum_sources_per_event": 3,
+        "event_similarity_threshold": 0.76,
         "minimum_citations": 3,
         "minimum_section_chars": 40,
         "minimum_report_chars": 500,
@@ -40,12 +44,15 @@ def main() -> int:
             {"title": "供应链与政策", "instructions": "提取供应链、价格、认证或政策变化。"},
         ],
         "category_rules": [],
+        "tag_rules": [],
         "sources": [{
             "type": "rss",
             "name": "REPLACE WITH A PUBLIC SOURCE",
             "url": "https://example.com/feed.xml",
             "max_items": 30,
             "category": "industry",
+            "priority": 10,
+            "kind": "vertical",
         }],
     }
     path.parent.mkdir(parents=True, exist_ok=True)

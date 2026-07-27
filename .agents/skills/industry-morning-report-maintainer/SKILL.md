@@ -5,7 +5,7 @@ description: Develop, secure, test, and release the industry-morning-report code
 
 # Industry Morning Report Maintainer
 
-Maintain the codebase through reviewed, privacy-safe changes. Version: 0.2.0.
+Maintain the codebase through reviewed, privacy-safe changes. Version: 0.4.0.
 
 ## Locate and inspect the project
 
@@ -16,12 +16,13 @@ Run `git rev-parse --show-toplevel` from the current directory. Use the returned
 1. Diagnose before editing.
 2. Create a focused feature branch; never push directly to protected `main`.
 3. Keep industry-specific knowledge in profiles, not the engine.
-4. Add a regression test for each reliability, privacy, or validation defect.
-5. Run `python -m unittest discover -s tests -v`.
-6. Locate this Skill's `scripts/privacy_scan.py` and run it against `PROJECT_ROOT`; add `--history` before a remote push or release.
-7. Run the Skill validators for both `.agents/skills` directories.
-8. Present the diff, tests, and privacy results before remote or system mutations.
-9. Push a feature branch and use a Pull Request when explicitly authorized.
+4. Preserve corroborating sources long enough to cluster them into events; do not treat similar titles as disposable duplicates.
+5. Add a regression test for each reliability, privacy, or validation defect.
+6. Run `python -m unittest discover -s tests -v`.
+7. Locate this Skill's `scripts/privacy_scan.py` and run it against `PROJECT_ROOT`; add `--history` before a remote push or release.
+8. Run the Skill validators for both `.agents/skills` directories.
+9. Present the diff, tests, and privacy results before remote or system mutations.
+10. Push a feature branch and use a Pull Request when explicitly authorized.
 
 ## Security invariants
 

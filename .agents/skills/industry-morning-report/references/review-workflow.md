@@ -2,6 +2,15 @@
 
 Review every generated draft before publication.
 
+The preferred local workflow is:
+
+```powershell
+python -m morning_report dashboard
+```
+
+Approval is stored only on the current computer. Export creates a local Markdown copy;
+it does not publish or send the report. Editing an approved draft invalidates its approval.
+
 ## Verify facts
 
 - Open every cited URL.
